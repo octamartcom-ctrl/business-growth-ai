@@ -100,13 +100,45 @@
     function openModal(){document.getElementById('modal').classList.add('open')}
     function closeModal(){document.getElementById('modal').classList.remove('open')}
     document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-    function demoAnswer(){
-      const q=document.getElementById('question').value.trim(), box=document.getElementById('answer');
-      if(!q){box.textContent='Please enter a business question first.';box.classList.add('show');return}
-      box.innerHTML='<strong>Sample growth framework</strong><br><br>1. Define one measurable goal for the next 30 days.<br>2. Identify your best-fit customer and the problem you solve for them.<br>3. Choose one acquisition channel and test a small campaign.<br>4. Track leads, conversions, and customer feedback weekly.<br><br><span style="color:#bca8ff">Your question:</span> '+escapeHtml(q)+'<br><br><em>This is a sample preview, not a live AI-generated answer.</em>';
-      box.classList.add('show');
+
+async function demoAnswer(){
+  const q = document.getElementById('question').value.trim();
+  const box = document.getElementById('answer');
+
+  if(!q){
+    box.textContent = 'Please enter a business question first.';
+    box.classList.add('show');
+    return;
+  }
+
+  box.textContent = 'Business Growth AI is thinking...';
+  box.classList.add('show');
+
+  try {
+    const response = await fetch(
+      'https://business-growth-ai.octamart-com.workers.dev/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: q
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'AI request failed');
     }
-    function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  </script>
-</body>
-</html>
+
+    box.innerHTML =
+      '<strong>Business Growth AI</strong><br><br>' +
+      escapeHtml(data.reply).replace(/\n/g, '<br>');
+
+  } catch(error) {
+    box.textContent = 'Connection error: ' + error.message;
+  }
+}
