@@ -142,3 +142,16 @@ async function demoAnswer(){
     box.textContent = 'Connection error: ' + error.message;
   }
 }
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+</script>
+</body>
+</html>
