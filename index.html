@@ -889,5 +889,171 @@
 
   </script>
 
+<style>
+#bg-menu-btn {
+ position:fixed;right:17px;top:95px;z-index:9999;
+ width:48px;height:48px;border-radius:14px;
+ border:1px solid #67448d;background:#21152f;
+ color:#d6a5ff;font-size:25px;cursor:pointer;
+}
+#bg-drawer {
+ position:fixed;top:0;right:0;bottom:0;
+ width:min(310px,85vw);z-index:10001;
+ background:#100c19;border-left:1px solid #51366f;
+ padding:25px 18px;
+ transform:translateX(105%);
+ transition:.3s ease;
+ overflow-y:auto;
+}
+#bg-drawer.open {transform:translateX(0)}
+#bg-overlay {
+ display:none;position:fixed;inset:0;
+ background:#0009;z-index:10000;
+}
+#bg-overlay.open {display:block}
+#bg-drawer h2 {
+ color:#d5a1ff;font-size:22px;margin:15px 0 5px;
+}
+#bg-drawer .menu-sub {color:#9991a8;font-size:13px;margin-bottom:25px}
+#bg-drawer button.menu-item {
+ width:100%;display:flex;align-items:center;gap:13px;
+ padding:15px 13px;margin:5px 0;
+ background:transparent;color:#e9e0f5;
+ border:1px solid transparent;border-radius:12px;
+ text-align:left;font-size:15px;cursor:pointer;
+}
+#bg-drawer button.menu-item.active,
+#bg-drawer button.menu-item:hover {
+ background:#291b3b;border-color:#68458b;color:#d5a1ff;
+}
+#bg-drawer .close-menu {
+ float:right;background:#24182f;color:white;
+ border:0;border-radius:9px;padding:9px 13px;
+}
+#bg-workspace {
+ display:none;position:relative;z-index:2;
+ background:radial-gradient(ellipse at 90% 0%,#32165b,transparent 45%),#09080f;
+ color:#f8f5ff;padding:28px 18px;
+ min-height:75vh;font-family:Arial,sans-serif;
+}
+#bg-workspace.show {display:block}
+#bg-workspace .dash-card {
+ background:linear-gradient(145deg,#211832,#15121f);
+ border:1px solid #44305e;border-radius:15px;
+ padding:19px;margin:12px 0;
+}
+#bg-workspace h2 {font-size:25px}
+#bg-workspace h3 {color:#d5a1ff}
+#bg-workspace p {color:#bcb1c8;line-height:1.6}
+#bg-workspace .dash-number {
+ font-size:25px;font-weight:bold;margin-top:12px;
+}
+#bg-workspace .dash-grid {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+#bg-workspace .dash-action {
+ background:linear-gradient(110deg,#9865f5,#d18bff);
+ color:#170d24;border:0;border-radius:10px;
+ padding:12px 15px;font-weight:bold;cursor:pointer;
+}
+</style>
+
+<button id="bg-menu-btn" aria-label="Open workspace menu"
+ onclick="bgToggleMenu()">☰</button>
+
+<div id="bg-overlay" onclick="bgToggleMenu()"></div>
+
+<aside id="bg-drawer">
+ <button class="close-menu" onclick="bgToggleMenu()">✕</button>
+ <h2>✦ Growth AI</h2>
+ <div class="menu-sub">Your business workspace</div>
+
+ <button class="menu-item active" onclick="bgShow('overview',this)">▦ Overview</button>
+ <button class="menu-item" onclick="bgShow('advisor',this)">✧ AI Business Advisor</button>
+ <button class="menu-item" onclick="bgShow('strategy',this)">↗ Growth Strategy</button>
+ <button class="menu-item" onclick="bgShow('finance',this)">◈ Financial Intelligence</button>
+</aside>
+
+<section id="bg-workspace">
+ <div id="bg-page"></div>
+</section>
+
+<script>
+function bgToggleMenu(){
+ document.getElementById('bg-drawer').classList.toggle('open');
+ document.getElementById('bg-overlay').classList.toggle('open');
+}
+function bgShow(page,btn){
+ const root=document.getElementById('bg-workspace');
+ const content=document.getElementById('bg-page');
+ root.classList.add('show');
+ document.querySelectorAll('#bg-drawer .menu-item')
+ .forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
+ bgToggleMenu();
+
+ const pages={
+ overview:`
+ <h2>Welcome back 👋</h2>
+ <p>Your business workspace at a glance.</p>
+ <div class="dash-grid">
+ <div class="dash-card">Total Revenue<div class="dash-number">Rs. 125K</div><p>Demo data</p></div>
+ <div class="dash-card">Customers<div class="dash-number">248</div><p>Demo data</p></div>
+ <div class="dash-card">Active Projects<div class="dash-number">12</div><p>Demo data</p></div>
+ <div class="dash-card">Monthly Growth<div class="dash-number">18.6%</div><p>Demo data</p></div>
+ </div>
+ <div class="dash-card"><h3>Business Overview</h3><p>Monitor your business performance, explore opportunities and plan your next move.</p></div>`,
+ advisor:`
+ <h2>AI Business Advisor ✨</h2>
+ <p>Your intelligent business planning assistant.</p>
+ <div class="dash-card"><h3>Ask your business question</h3>
+ <textarea id="bg-question" placeholder="Describe your business question..." style="width:100%;height:110px;background:#171020;color:white;border:1px solid #67448d;border-radius:10px;padding:12px"></textarea>
+ <br><br><button class="dash-action" onclick="bgAskAI()">Ask AI ↗</button>
+ <div id="bg-ai-result"></div></div>`,
+ strategy:`
+ <h2>Growth Strategy ↗</h2>
+ <p>Build a practical plan for your business.</p>
+ <div class="dash-card"><h3>Growth planning</h3><p>Identify your target customers, market opportunities and business priorities.</p><button class="dash-action" onclick="bgAskPrompt('Create a practical growth strategy for my business.')">Generate Strategy</button><div id="bg-strategy-result"></div></div>`,
+ finance:`
+ <h2>Financial Intelligence ◈</h2>
+ <p>Understand your business numbers.</p>
+ <div class="dash-card"><h3>Profit Calculator</h3>
+ <p>Use your product cost and selling price to calculate profit.</p>
+ <label>Product Cost (PKR)</label>
+ <input id="bg-cost" type="number" placeholder="1000" style="width:100%;padding:12px;margin:8px 0;background:#171020;color:white;border:1px solid #67448d;border-radius:9px">
+ <label>Selling Price (PKR)</label>
+ <input id="bg-price" type="number" placeholder="1500" style="width:100%;padding:12px;margin:8px 0;background:#171020;color:white;border:1px solid #67448d;border-radius:9px">
+ <button class="dash-action" onclick="bgCalculate()">Calculate Profit</button>
+ <div id="bg-profit-result"></div></div>`
+ };
+ content.innerHTML=pages[page];
+}
+function bgCalculate(){
+ const cost=Number(document.getElementById('bg-cost').value);
+ const price=Number(document.getElementById('bg-price').value);
+ const result=document.getElementById('bg-profit-result');
+ if(!cost||!price||cost<0||price<0){result.textContent='Enter valid amounts.';return;}
+ result.innerHTML='<h3>Profit: Rs. '+(price-cost).toLocaleString()+'</h3>';
+}
+async function bgAskAI(){
+ const q=document.getElementById('bg-question').value;
+ if(!q.trim())return;
+ await bgAskPrompt(q);
+}
+async function bgAskPrompt(prompt){
+ const output=document.getElementById('bg-ai-result')||document.getElementById('bg-strategy-result');
+ output.textContent='AI is thinking...';
+ try{
+ const response=await fetch('https://business-growth-ai.octamart-com.workers.dev/',{
+ method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({message:prompt,prompt:prompt})
+ });
+ const data=await response.json();
+ output.textContent=data.reply||data.answer||data.content||data.message||data.choices?.[0]?.message?.content||'No answer returned.';
+ }catch(e){output.textContent='Connection error. Please check your AI Worker.';}
+}
+</script>
+
 </body>
 </html>
